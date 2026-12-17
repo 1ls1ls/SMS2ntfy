@@ -1,103 +1,29 @@
-# Privacy Policy
+# SMS2ntfy privacy policy
 
-**Last updated:** November 28, 2025
+## What leaves the device
 
-This Privacy Policy describes how **Minimalist Android SMS to Telegram Forwarder** (the "App") handles your information. The App is developed by **Tiger-Workshop** ("we", "us", or "our").
+When you enable forwarding and grant SMS access, SMS2ntfy sends new incoming SMS messages from your selected SIM slots to [ntfy.sh](https://ntfy.sh/) over HTTPS. The request includes the topic ID, sender, message text, time and SIM label. It includes the carrier name if you enable that option. The service also receives the connection IP address. The app does not query your SMS history or contacts.
 
-The App is a minimalist tool that forwards SMS messages received on your Android device to your own Telegram Bot chat.
+**Test** sends a sample message to the topic currently in that field, even if forwarding is off. It does not include real SMS content. The setup guide opens GitHub in your browser.
 
-## 1. Data We Collect
+## Who can read a notification
 
-We do **not** collect, store, or share any personal data on our own servers. The App has:
+Topic-only publishing uses no account or access token. Anyone who learns a public topic ID can read or publish messages on it. Use a long random ID, keep it private, and only forward messages you have permission to share. SMS may include login codes, financial information and private conversations.
 
-- **No registration**
-- **No analytics or tracking**
-- **No ads or third-party SDKs**
+HTTPS protects the connection. The service can read and [cache](https://docs.ntfy.sh/publish/#message-caching) messages, and notifications may appear on subscribers’ lock screens. See the [ntfy privacy policy](https://docs.ntfy.sh/privacy/). The app has no developer-operated message server, ads or analytics.
 
-All processing happens locally on your device, except when you explicitly forward SMS content to Telegram using your own bot configuration.
+## On-device storage and controls
 
-### 1.1 SMS Messages
+The app keeps topic IDs, switches, the latest delivery status and pending notifications in a private Room database on the phone. The database has no additional app-level encryption. The app disables Android backup and excludes the database from cloud backup and device transfer.
 
-To perform its core function, the App requires access to SMS:
+- A pending entry stores its original topic and formatted message until ntfy accepts it or you discard it. Failed deliveries can remain queued indefinitely.
+- Turn off **Forward incoming SMS** to ignore new messages and pause retries. Requests already in flight may still arrive.
+- Changing a topic asks for confirmation before deleting its pending entries. **Reset app** deletes all local settings, status and queued messages. Clearing app data or uninstalling also removes local data. These actions cannot delete copies on ntfy or on subscriber devices.
 
-- When an SMS is received on your device, the App can read the message content, sender number, and timestamp.
-- The message is **immediately forwarded** from your device to the Telegram Bot API using:
-  - The **Bot Token** you configured.
-  - The **Chat ID** you configured.
-- The App does **not** upload SMS data to any server controlled by us.
+## Permissions
 
-> **Important:** SMS messages and one-time passwords (OTP) can be highly sensitive. By using this App, you understand that any forwarded SMS content will be sent to Telegram servers under your Telegram account/Bot configuration.
+- **Receive SMS** lets the app process new SMS broadcasts in the background.
+- **Phone state** is optional. Android can use it to look up active subscriptions and carrier names.
+- **Internet** allows publishing to ntfy.sh. Android WorkManager uses network state, wake locks and boot notifications to schedule pending deliveries.
 
-### 1.2 Telegram Bot Token and Chat ID
-
-You manually enter:
-
-- Telegram **Bot Token**
-- Telegram **Chat ID**
-
-These values:
-
-- Are stored **only on your device**, in the App's private storage.
-- Are used only to send messages to your chosen Telegram chat.
-- Are **never** sent to us or any third party other than Telegram (as part of sending messages via the official Telegram Bot API).
-
-## 2. How We Use the Data
-
-The App uses the information described above **only** to:
-
-- Detect incoming SMS messages (with your permission).
-- Format the SMS content.
-- Send the formatted content to your configured Telegram Bot chat.
-
-We do **not** use your data for:
-
-- Advertising
-- Analytics or profiling
-- Selling or sharing with third parties
-
-## 3. Data Storage and Retention
-
-- SMS messages are **not** stored by the App beyond what is already stored by the Android SMS system.
-- The App does not create its own long-term database of your messages.
-- Telegram Bot Token and Chat ID are stored locally on your device for as long as you keep them configured or until you clear the App data or uninstall the App.
-
-## 4. Permissions
-
-The App requests the following Android permissions:
-
-- **RECEIVE_SMS / READ_SMS**: required to detect and read incoming SMS messages for the purpose of forwarding them to Telegram.
-- **INTERNET**: required to send the SMS content to the Telegram Bot API.
-
-The App does **not** request any unnecessary permissions.
-
-## 5. Third Parties
-
-The App communicates only with:
-
-- **Telegram Bot API**: to send messages to the chat you configured.
-
-Please refer to Telegram's own privacy policy to understand how Telegram handles data transmitted via the Bot API.
-
-We do not integrate any third-party analytics, ad networks, or tracking services.
-
-## 6. Children's Privacy
-
-The App is not directed to children under 13. We do not knowingly collect personal information from children. Because we do not operate any backend or user accounts, we have no technical means to identify users as children.
-
-## 7. Security
-
-- Your data is processed locally on your device.
-- Bot Token and Chat ID are stored in the App's private storage.
-- You are responsible for keeping your Bot Token and device secure. Anyone with access to your Bot Token could send messages as your bot.
-
-## 8. Changes to This Privacy Policy
-
-We may update this Privacy Policy from time to time. Any changes will be reflected by updating the "Last updated" date at the top of this document. You should review this page periodically for any changes.
-
-## 9. Contact Us
-
-If you have any questions about this Privacy Policy or how the App handles data, contact:
-
-- **Developer:** Tiger-Workshop
-- **Email:** sms2telegram[ at ]tiger-workshop.com
-
+The source and change history are available in the [SMS2ntfy repository](https://github.com/1ls1ls/SMS2ntfy). Keep real topic IDs, phone numbers and message text out of public reports.

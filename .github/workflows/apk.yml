@@ -1,0 +1,54 @@
+name: Build and publish APK
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency: apk-release
+
+jobs:
+  release:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@b6effb05e454b25005698d916606bdc6ffcbf961 # v5
+        with:
+          distribution: temurin
+          java-version: '17'
+          cache: gradle
+      - name: Run checks and build the release
+        run: ./gradlew --no-daemon testDebugUnitTest lintDebug assembleRelease -PbuildNumber="$GITHUB_RUN_NUMBER"
+      - name: Sign and verify the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.SMS2NTFY_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.SMS2NTFY_KEYSTORE_PASSWORD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          key="$RUNNER_TEMP/release.jks"
+          trap 'rm -f "$key"' EXIT
+          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$key"
+          signer="$ANDROID_HOME/build-tools/35.0.0/apksigner"
+          "$signer" sign --ks "$key" --ks-pass env:KEYSTORE_PASSWORD \
+            --out SMS2ntfy.apk app/build/outputs/apk/release/app-release-unsigned.apk
+          "$signer" verify --print-certs SMS2ntfy.apk
+      - name: Publish one installable APK
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          tag="build-$GITHUB_RUN_NUMBER"
+          version=$(jq -r '.elements[0].versionName' app/build/outputs/apk/release/output-metadata.json)
+          checksum=$(sha256sum SMS2ntfy.apk | cut -d' ' -f1)
+          gh release create "$tag" SMS2ntfy.apk --target "$GITHUB_SHA" --latest \
+            --title "SMS2ntfy $version (build $GITHUB_RUN_NUMBER)" \
+            --notes "Download **SMS2ntfy.apk** for Android 5.0 or newer. [Setup guide](https://github.com/$GITHUB_REPOSITORY#setup)
+
+          SHA-256 \`$checksum\`"

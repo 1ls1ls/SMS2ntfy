@@ -1,7 +1,7 @@
 <resources>
-    <color name="md_theme_primary">#2563EB</color>
-    <color name="md_theme_onPrimary">#FFFFFF</color>
-    <color name="md_theme_secondary">#64748B</color>
-    <color name="md_theme_background">#FFFFFF</color>
-    <color name="ic_launcher_background">#1E293B</color>
+    <color name="ic_launcher_background">#00695C</color>
+    <color name="primary">#00695C</color>
+    <color name="on_primary">#FFFFFF</color>
+    <color name="tinted_surface">#DDF5EF</color>
+    <color name="surface">#FAFCFC</color>
 </resources>

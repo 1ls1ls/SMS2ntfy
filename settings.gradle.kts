@@ -15,5 +15,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "sms-forwarder"
+rootProject.name = "SMS2ntfy"
 include(":app")

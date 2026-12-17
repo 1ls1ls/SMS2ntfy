@@ -1,79 +1,44 @@
-# Minimalist Android SMS to Telegram Forwarder
+# SMS2ntfy
 
-No Ads, No Pro/Premium, No Tracking, No Unnecessary Permissions.
+Forward new Android SMS messages to [ntfy.sh](https://ntfy.sh/) using a topic ID for each SIM. Runs on Android 5.0 and newer.
 
-Free & Open Source under MIT license, built for common good.
+**[Download the latest signed APK](https://github.com/1ls1ls/SMS2ntfy/releases/latest/download/SMS2ntfy.apk)** · [Releases](https://github.com/1ls1ls/SMS2ntfy/releases) · [Privacy](PRIVACY_POLICY.md)
 
-Support Android 5.0+ with no dependencies (Not even Play Store).
+## Setup
 
-![Screenshots](docs/images/cover.png)
+1. Install `SMS2ntfy.apk` on the phone that receives SMS. This is a separate app from the original forwarder. Turn off the old app if you no longer want it to forward messages.
+2. On the receiving device, subscribe to a long, random topic in the ntfy app or at [ntfy.sh](https://ntfy.sh/). Use a different ID for each SIM if you want separate destinations.
+3. Enter just the IDs in **SIM 1** and **SIM 2**. A blank field skips that SIM. Enter the same ID twice to share a topic. Use **Test** beside each entry to check that the correct subscriber receives a sample notification.
+4. Tap **Save topics**, switch on **Forward incoming SMS**, and allow SMS access. Send a harmless SMS to each number to verify the mapping. **Include carrier name** is optional and requests phone access.
 
-## Motivation
+**Treat topic IDs like passwords.** Anyone who knows a public topic can subscribe or publish to it. The ntfy server can read and cache messages, including sign-in codes. See [ntfy topic guidance](https://docs.ntfy.sh/publish/#picking-a-topic) and the [privacy policy](PRIVACY_POLICY.md).
 
-I use old Android phone to receive OTP from multiple numbers.
+<img src="docs/images/setup.png" width="300" alt="SMS2ntfy setup with SIM 1 and SIM 2 topic fields, test buttons and forwarding switch">
 
-Existing apps from Play Store are full of ads, paywalls and some require unnecessary permissions.
+## Routing and delivery
 
-Given that SMS OTP are sensitive data and leaking it poses critical security risk.
+- Topics follow the Android SIM slots, so check the mapping after moving a SIM or changing an eSIM profile. The app uses the slot or subscription information supplied by Android. If the SIM is unknown, it only sends when both fields contain the same ID. Otherwise it shows a skipped-message status.
+- Messages include the sender, SIM label, time and text. Long SMS segments are joined and [oversized notifications](https://docs.ntfy.sh/publish/#limitations) are split at UTF-8 character boundaries.
+- Each SIM has an independent persistent queue. WorkManager retries connectivity failures, timeouts, rate limits and server errors with increasing delays. A server rejection leaves that message queued. Check the topic, then tap **Retry**. Delivery means the server accepted a notification. A lost acknowledgement can cause a duplicate.
+- Tap **Pending notifications** to see the oldest 50 entries. Changing a topic asks before deleting its queued messages. Existing messages never switch destinations. A request already sent may still arrive.
+- Switching forwarding off ignores new SMS and pauses queued work. Turning it on resumes delivery. **Reset app** clears local settings and pending messages. After an Android force-stop, reopen the app to resume.
 
-I decide to make an FOSS Telegram to SMS Forwarder, and share it freely for common good.
+## Build
 
-Everyone are free to review the code, compile it themselves and use it risk-free.
+Use JDK 17, Android SDK Platform 36 and Build Tools 35.0.0. Set `ANDROID_HOME` or configure the SDK in Android Studio.
 
-## How to use
+```sh
+./gradlew testDebugUnitTest lintDebug assembleDebug
+# With an emulator or test device connected
+./gradlew connectedDebugAndroidTest
+```
 
-In the next few steps, you will create your own Telegram Bot with official chatbot.
+The debug APK is in `app/build/outputs/apk/debug/`. Use a test device for instrumented tests.
 
-Therefore your data will not be shared with any third party servers.
+## GitHub releases
 
-### Step 1: Create Telegram Bot API Key
+[GitHub Actions](https://github.com/1ls1ls/SMS2ntfy/actions/workflows/apk.yml) runs the unit tests and Android lint on each push to `main` or manual run on `main`. It builds an optimized APK, signs and verifies it, then uploads one `SMS2ntfy.apk` to a new release. The workflow run number increases the Android version code.
 
-Start a chat with [@BotFather](https://t.me/botfather)
+For your own fork, configure the repository secrets `SMS2NTFY_KEYSTORE_BASE64` (a base64-encoded keystore with one signing key) and `SMS2NTFY_KEYSTORE_PASSWORD` (the same password for the store and key). Back up the key and password securely. Android updates require the same signing identity.
 
-You:
-> /newbot
-
-BotFather:
-> Alright, a new bot. How are we going to call it? Please choose a name for your bot.
-
-You:
-> SMS2Telegram
-
-BotFather:
-> Good. Now let's choose a username for your bot. It must end in `bot`. Like this, for example: TetrisBot or tetris_bot.
-
-You:
-> SMS2TelegramDemoBot
-
-BotFather:
-> Done! Congratulations on your new bot. You will find it at t.me/SMS2TelegramDemoBot. You can now add a description, about section and profile picture for your bot, see /help for a list of commands. By the way, when you've finished creating your cool bot, ping our Bot Support if you want a better username for it. Just make sure the bot is fully operational before you do this.
-
-> Use this token to access the HTTP API:
-> 8284599999:AAGbDp-Lk1IJFaoH0fuO6skp3rc-XXX_XXX
-> Keep your token secure and store it safely, it can be used by anyone to control your bot.
-
-> For a description of the Bot API, see this page: https://core.telegram.org/bots/api
-
-Now we got the API Token: *8284599999:AAGbDp-Lk1IJFaoH0fuO6skp3rc-XXX_XXX*
-
-### Step 2: App setup
-
-From the previous step, click on the link of your new bot: *t.me/SMS2TelegramDemoBot*, and click on the big "START" button or send any message to it.
-
-Copy the API Token you obtained from previous step into the "Telegram Bot API Key" field.
-
-Click on the "Find Chat ID" button, and select your Telegram username. The "Telegram Chat ID" field will be automatically filled.
-
-Then click on "Validate and Continue" button to verify and complete the setup.
-
-## Download
-
-Although you are encouraged to build it from source code for maximum security, Play Store and APK are available.
-
-APK Download: [Releases](https://github.com/imTigger/SMS2Telegram/releases/latest)
-
-Play Store: [Play Store](https://play.google.com/store/apps/details?id=com.tigerworkshop.sms2telegram)
-
-## Build from source
-
-Just clone the project and use the latest version of Android Studio to import it.
+Based on [Tiger-Workshop’s SMS2Telegram](https://github.com/imTigger/SMS2Telegram). [MIT license](LICENSE.md).

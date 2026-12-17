@@ -1,0 +1,6 @@
+<resources>
+    <color name="primary">#71DBCA</color>
+    <color name="on_primary">#00382F</color>
+    <color name="tinted_surface">#133932</color>
+    <color name="surface">#111A19</color>
+</resources>
